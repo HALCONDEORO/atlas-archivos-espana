@@ -50,7 +50,7 @@ class Generacion(unittest.TestCase):
         content = re.search(r'<script id="coverage-data" type="application/json">(.*?)</script>', html, re.S)
         coverage = {r['codigo']: r for r in json.loads(content.group(1))}
         self.assertEqual(set(coverage), {f'{n:02}' for n in range(1, 53)})
-        self.assertEqual({k: v['fichas'] for k, v in coverage.items() if v['fichas']}, {'01': 2, '02': 1, '03': 16, '04': 1, '16': 1, '18': 2, '20': 3, '30': 170, '31': 2, '47': 1, '48': 1})
+        self.assertEqual({k: v['fichas'] for k, v in coverage.items() if v['fichas']}, {'01': 2, '02': 1, '03': 16, '04': 1, '16': 1, '18': 2, '20': 3, '30': 175, '31': 2, '47': 1, '48': 1})
         self.assertEqual(coverage['51']['estado'], 'Sin fichas en este corte')
 
     def test_lote_norte_no_promueve_indice_o_guia_a_unidad_anual(self):
@@ -166,12 +166,27 @@ class Generacion(unittest.TestCase):
         rows = json.loads(self.data.read_text(encoding='utf-8'))
         lot = [r for r in rows if r['signatura'].startswith('PH ') and r.get('toponimos_historicos')]
         self.assertEqual({r['signatura'] for r in lot},
-                         {f'PH {n}' for n in (3, 7, 12, 28, 29, 44, 47, 68, 72, 80, 87, 102, 133, 152)})
-        self.assertEqual(len(lot), 14)
+                         {f'PH {n}' for n in (3, 7, 12, 28, 29, 44, 47, 68, 72, 80, 87, 96, 102, 133, 137, 152, 154, 170, 172)})
+        self.assertEqual(len(lot), 19)
         self.assertTrue(all(r['ine'] == '30030' and 'Ayuntamiento de Murcia' in r['relacion_territorial'] for r in lot))
-        self.assertEqual(sum('El Raal' in r['toponimos_historicos'] for r in lot), 12)
-        self.assertEqual(sum('Santomera' in r['toponimos_historicos'] for r in lot), 9)
-        self.assertEqual(sum(r['acceso'] == 'Unidad en inventario' for r in lot), 3)
+        self.assertEqual(sum('El Raal' in r['toponimos_historicos'] for r in lot), 13)
+        self.assertEqual(sum('Santomera' in r['toponimos_historicos'] for r in lot), 13)
+        self.assertEqual(sum(r['acceso'] == 'Unidad en inventario' for r in lot), 8)
+
+    def test_padrones_1925_a_1945_enlazan_inventario_sin_supuestos_de_acceso(self):
+        rows = json.loads(self.data.read_text(encoding='utf-8'))
+        expected = {'PH 96': ('1925', 'Santomera'), 'PH 137': ('1930', 'Santomera'),
+                    'PH 154': ('1935', 'Santomera'), 'PH 170': ('1945', 'El Raal'),
+                    'PH 172': ('1945', 'Santomera')}
+        selected = [r for r in rows if r['signatura'] in expected]
+        self.assertEqual(len(selected), 5)
+        for r in selected:
+            year, place = expected[r['signatura']]
+            with self.subTest(reference=r['signatura']):
+                self.assertEqual((r['ine'], r['desde'], r['hasta'], r['toponimos_historicos']), ('30030', year, year, [place]))
+                self.assertEqual(r['acceso'], 'Unidad en inventario')
+                self.assertEqual(r['url'], 'https://archivo.murcia.es/Shared/RootFolder/Cuadro/09._PADRONES_Y_CENSOS_Tabla.pdf')
+                self.assertIn('No se comprobó visor ni se abrieron imágenes', r['nota'])
 
     def test_vega_baja_no_confunde_fondos_y_serie_con_unidades(self):
         rows = json.loads(self.data.read_text(encoding='utf-8'))
