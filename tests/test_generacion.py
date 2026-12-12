@@ -50,7 +50,7 @@ class Generacion(unittest.TestCase):
         content = re.search(r'<script id="coverage-data" type="application/json">(.*?)</script>', html, re.S)
         coverage = {r['codigo']: r for r in json.loads(content.group(1))}
         self.assertEqual(set(coverage), {f'{n:02}' for n in range(1, 53)})
-        self.assertEqual({k: v['fichas'] for k, v in coverage.items() if v['fichas']}, {'01': 2, '02': 1, '03': 16, '04': 1, '16': 1, '18': 2, '20': 3, '30': 175, '31': 2, '47': 1, '48': 1})
+        self.assertEqual({k: v['fichas'] for k, v in coverage.items() if v['fichas']}, {'01': 2, '02': 1, '03': 16, '04': 1, '16': 1, '18': 2, '20': 3, '30': 182, '31': 2, '47': 1, '48': 1})
         self.assertEqual(coverage['51']['estado'], 'Sin fichas en este corte')
 
     def test_lote_norte_no_promueve_indice_o_guia_a_unidad_anual(self):
@@ -166,12 +166,12 @@ class Generacion(unittest.TestCase):
         rows = json.loads(self.data.read_text(encoding='utf-8'))
         lot = [r for r in rows if r['signatura'].startswith('PH ') and r.get('toponimos_historicos')]
         self.assertEqual({r['signatura'] for r in lot},
-                         {f'PH {n}' for n in (3, 7, 12, 28, 29, 44, 47, 68, 72, 80, 87, 96, 102, 133, 137, 152, 154, 170, 172)})
-        self.assertEqual(len(lot), 19)
+                         {f'PH {n}' for n in (3, 7, 12, 28, 29, 44, 47, 68, 72, 80, 87, 96, 102, 133, 137, 152, 154, 170, 172, 193, 196, 227, 230, 259, 262, 282)})
+        self.assertEqual(len(lot), 26)
         self.assertTrue(all(r['ine'] == '30030' and 'Ayuntamiento de Murcia' in r['relacion_territorial'] for r in lot))
-        self.assertEqual(sum('El Raal' in r['toponimos_historicos'] for r in lot), 13)
-        self.assertEqual(sum('Santomera' in r['toponimos_historicos'] for r in lot), 13)
-        self.assertEqual(sum(r['acceso'] == 'Unidad en inventario' for r in lot), 8)
+        self.assertEqual(sum('El Raal' in r['toponimos_historicos'] for r in lot), 17)
+        self.assertEqual(sum('Santomera' in r['toponimos_historicos'] for r in lot), 17)
+        self.assertEqual(sum(r['acceso'] == 'Unidad en inventario' for r in lot), 15)
 
     def test_padrones_1925_a_1945_enlazan_inventario_sin_supuestos_de_acceso(self):
         rows = json.loads(self.data.read_text(encoding='utf-8'))
@@ -184,6 +184,24 @@ class Generacion(unittest.TestCase):
             year, place = expected[r['signatura']]
             with self.subTest(reference=r['signatura']):
                 self.assertEqual((r['ine'], r['desde'], r['hasta'], r['toponimos_historicos']), ('30030', year, year, [place]))
+                self.assertEqual(r['acceso'], 'Unidad en inventario')
+                self.assertEqual(r['url'], 'https://archivo.murcia.es/Shared/RootFolder/Cuadro/09._PADRONES_Y_CENSOS_Tabla.pdf')
+                self.assertIn('No se comprobó visor ni se abrieron imágenes', r['nota'])
+
+    def test_padrones_1950_a_1965_conservan_el_solape_en_una_unidad(self):
+        rows = json.loads(self.data.read_text(encoding='utf-8'))
+        expected = {'PH 193': ('1950', ['El Raal']), 'PH 196': ('1950', ['Santomera']),
+                    'PH 227': ('1955', ['El Raal']), 'PH 230': ('1955', ['Santomera']),
+                    'PH 259': ('1960', ['El Raal']), 'PH 262': ('1960', ['Santomera']),
+                    'PH 282': ('1965', ['El Raal', 'Santomera'])}
+        selected = [r for r in rows if r['signatura'] in expected]
+        self.assertEqual(len(selected), len(expected))
+        self.assertEqual(set(r['signatura'] for r in selected), set(expected))
+        for r in selected:
+            year, places = expected[r['signatura']]
+            with self.subTest(reference=r['signatura']):
+                self.assertEqual((r['ine'], r['desde'], r['hasta'], r['toponimos_historicos']), ('30030', year, year, places))
+                self.assertEqual(r['nivel'], 'Unidad')
                 self.assertEqual(r['acceso'], 'Unidad en inventario')
                 self.assertEqual(r['url'], 'https://archivo.murcia.es/Shared/RootFolder/Cuadro/09._PADRONES_Y_CENSOS_Tabla.pdf')
                 self.assertIn('No se comprobó visor ni se abrieron imágenes', r['nota'])
