@@ -4944,5 +4944,27 @@
       "El Raal",
       "Santomera"
     ]
+  },
+  {
+    "municipio": "Murcia",
+    "ine": "30030",
+    "punto": "Murcia",
+    "serie": "Nacimientos municipales",
+    "desde": "1848",
+    "hasta": "1848",
+    "nivel": "Unidad",
+    "signatura": "RD 945",
+    "acceso": "Visor o descarga enlazados",
+    "url": "https://archivo.murcia.es/fondos/viewer.vm?id=1417493&view=archivo&lang=es",
+    "nota": "Tomo del registro municipal de nacimientos del Ayuntamiento de Murcia. El abecedario del propio tomo (vista 6 de 1464) está ordenado por nombre de pila. Lo acreditado es la fecha del tomo y la serie; no la continuidad de nacimientos ni el ámbito por lugares.",
+    "fecha_cotejo": "2026-12-13",
+    "precision_fecha": "año_de_la_unidad",
+    "provincia": "Murcia",
+    "siguiente_paso": "Abra el abecedario del propio tomo en la vista 6 (de 1464); está ordenado por nombre de pila. Compruebe la entrada y el asiento en el visor.",
+    "codigo_territorio": "30",
+    "relacion_territorial": "productor Ayuntamiento de Murcia",
+    "fecha_apta_para_filtro": true,
+    "archivo": "Archivo Municipal de Murcia",
+    "etiqueta_enlace": "Abrir fuente oficial"
   }
 ]
