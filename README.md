@@ -2,7 +2,7 @@
 
 Find where a historical source for a place in Spain might be held, what reference to ask for, and how to consult it. The goal is to make that route clear for any place and period in Spain.
 
-[Open the public map](https://halcondeoro.github.io/mapa-archivos-piloto/) · [Read the user guide (Spanish)](GUIA.md)
+[Open the public map](https://halcondeoro.github.io/atlas-archivos-espana/) · [Read the user guide (Spanish)](GUIA.md)
 
 ![Illustration: a place and date lead to an archive reference and a way to consult the source](assets/atlas-cover.svg)
 
