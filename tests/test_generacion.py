@@ -50,7 +50,7 @@ class Generacion(unittest.TestCase):
         content = re.search(r'<script id="coverage-data" type="application/json">(.*?)</script>', html, re.S)
         coverage = {r['codigo']: r for r in json.loads(content.group(1))}
         self.assertEqual(set(coverage), {f'{n:02}' for n in range(1, 53)})
-        self.assertEqual({k: v['fichas'] for k, v in coverage.items() if v['fichas']}, {'01': 2, '02': 1, '03': 16, '04': 1, '16': 1, '18': 2, '20': 3, '30': 182, '31': 2, '47': 1, '48': 1})
+        self.assertEqual({k: v['fichas'] for k, v in coverage.items() if v['fichas']}, {'01': 2, '02': 1, '03': 21, '04': 1, '16': 1, '18': 2, '20': 3, '30': 182, '31': 2, '47': 1, '48': 1})
         self.assertEqual(coverage['51']['estado'], 'Sin fichas en este corte')
 
     def test_lote_norte_no_promueve_indice_o_guia_a_unidad_anual(self):
@@ -79,12 +79,27 @@ class Generacion(unittest.TestCase):
         content = re.search(r'<script id="municipal-data" type="application/json">(.*?)</script>', html, re.S)
         by_code = {r['codigo']: r for r in json.loads(content.group(1))}
         self.assertEqual(len(by_code), 186)
-        self.assertEqual(sum(k.startswith('03') and bool(v['fichas']) for k, v in by_code.items()), 14)
+        self.assertEqual(sum(k.startswith('03') and bool(v['fichas']) for k, v in by_code.items()), 15)
         self.assertEqual(sum(k.startswith('30') and bool(v['fichas']) for k, v in by_code.items()), 44)
         self.assertEqual(by_code['03055']['municipio'], 'Catral')
         self.assertEqual(by_code['03059']['municipio'], 'Crevillent')
         self.assertEqual(by_code['03059']['fichas'], 0)
         self.assertEqual(by_code['03118']['fichas'], 1)
+
+    def test_el_campello_usa_fechas_de_guia_no_signaturas_de_unidad(self):
+        data = json.loads(self.data.read_text(encoding='utf-8'))
+        rows = [r for r in data if r['ine'] == '03050']
+        self.assertEqual(len(rows), 5)
+        self.assertEqual({(r['serie'], r['desde'], r['hasta']) for r in rows}, {
+            ('Libros de Actas de Plenos', '1904', '2012'),
+            ('Libros - Padrones de Habitantes', '1931', '2008'),
+            ('Quintas', '1931', '1998'), ('Deslindes', '1871', '1998'),
+            ('Padrones de contribución', '1893', '2011')})
+        self.assertTrue(all(r['nivel'] == 'Serie en guía' and r['acceso'] == 'Guía oficial'
+                            and not r['signatura'] and not r['fecha_apta_para_filtro'] for r in rows))
+        self.assertFalse(any(r['ine'] == '30902' for r in data))
+        ctx = json.loads((self.data.parent / 'contexto-municipal.json').read_text(encoding='utf-8'))
+        self.assertEqual(sum(r['ine'] == '30902' and r['signatura'] == 'BOE-A-1989-23069' for r in ctx), 1)
 
     def test_custodia_y_tramos_no_acreditan_cobertura_anual(self):
         rows = json.loads(self.data.read_text(encoding='utf-8'))
@@ -108,7 +123,8 @@ class Generacion(unittest.TestCase):
 
     def test_quintas_y_amillaramientos_no_confunden_inventario_serie_e_imagenes(self):
         rows = json.loads(self.data.read_text(encoding='utf-8'))
-        lote = [r for r in rows if r['serie'] in {'Quintas: expediente general', 'Quintas', 'Amillaramientos'}]
+        lote = [r for r in rows if r['provincia'] == 'Murcia'
+                and r['serie'] in {'Quintas: expediente general', 'Quintas', 'Amillaramientos'}]
         self.assertEqual(len(lote), 99)
         by_access = {a: sum(r['acceso'] == a for r in lote) for a in ['Unidad en inventario', 'Solo ficha', 'Serie descrita']}
         self.assertEqual(by_access, {'Unidad en inventario': 91, 'Solo ficha': 2, 'Serie descrita': 6})

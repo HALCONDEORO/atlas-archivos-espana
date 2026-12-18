@@ -18,6 +18,7 @@ HOSTS = {
     'genae.org',
     'www.alicante.es',
     'www.almoradi.es',
+    'www.elcampello.es',
     'archivodiocesano.com',
     'www.boe.es',
     'losalcazares.es',
