@@ -50,7 +50,7 @@ class Generacion(unittest.TestCase):
         content = re.search(r'<script id="coverage-data" type="application/json">(.*?)</script>', html, re.S)
         coverage = {r['codigo']: r for r in json.loads(content.group(1))}
         self.assertEqual(set(coverage), {f'{n:02}' for n in range(1, 53)})
-        self.assertEqual({k: v['fichas'] for k, v in coverage.items() if v['fichas']}, {'01': 2, '02': 1, '03': 21, '04': 1, '16': 1, '18': 2, '20': 3, '30': 182, '31': 2, '47': 1, '48': 1})
+        self.assertEqual({k: v['fichas'] for k, v in coverage.items() if v['fichas']}, {'01': 2, '02': 2, '03': 21, '04': 2, '16': 1, '18': 2, '20': 3, '30': 183, '31': 2, '47': 1, '48': 1})
         self.assertEqual(coverage['51']['estado'], 'Sin fichas en este corte')
 
     def test_lote_norte_no_promueve_indice_o_guia_a_unidad_anual(self):
@@ -100,6 +100,26 @@ class Generacion(unittest.TestCase):
         self.assertFalse(any(r['ine'] == '30902' for r in data))
         ctx = json.loads((self.data.parent / 'contexto-municipal.json').read_text(encoding='utf-8'))
         self.assertEqual(sum(r['ine'] == '30902' and r['signatura'] == 'BOE-A-1989-23069' for r in ctx), 1)
+
+    def test_detalles_de_unidad_reproduccion_y_fondo_no_se_confunden(self):
+        rows = json.loads(self.data.read_text(encoding='utf-8'))
+        beniel, = [r for r in rows if r['signatura'] == 'DIP,4749/01,02']
+        self.assertEqual((beniel['ine'], beniel['desde'], beniel['hasta'], beniel['nivel']),
+                         ('30010', '1915', '1915', 'Unidad'))
+        self.assertEqual(beniel['custodia_tipo'], 'Copia certificada')
+        self.assertEqual(beniel['acceso'], 'Solo ficha')
+        gineta, = [r for r in rows if r['signatura'] == 'FR,AGS,R-16/25']
+        self.assertEqual((gineta['ine'], gineta['desde'], gineta['hasta'], gineta['nivel']),
+                         ('02035', '1552', '1554', 'Unidad'))
+        self.assertEqual(gineta['fecha_documento_literal'], '6–24 de agosto de 1555')
+        self.assertEqual(gineta['custodia_tipo'], 'Microfilm')
+        self.assertEqual(gineta['custodia_original'], 'Archivo General de Simancas')
+        self.assertEqual(gineta['signatura_original'], 'AGS, EH, leg. 31, fol. 38')
+        self.assertFalse(gineta['fecha_apta_para_filtro'])
+        fondo, = [r for r in rows if r['ine'] == '04053']
+        self.assertEqual((fondo['nivel'], fondo['desde'], fondo['hasta']), ('Fondo', '1739', '2015'))
+        self.assertFalse(fondo['fecha_apta_para_filtro'])
+        self.assertFalse(fondo['signatura'])
 
     def test_custodia_y_tramos_no_acreditan_cobertura_anual(self):
         rows = json.loads(self.data.read_text(encoding='utf-8'))
