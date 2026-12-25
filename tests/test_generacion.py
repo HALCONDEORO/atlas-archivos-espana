@@ -50,7 +50,7 @@ class Generacion(unittest.TestCase):
         content = re.search(r'<script id="coverage-data" type="application/json">(.*?)</script>', html, re.S)
         coverage = {r['codigo']: r for r in json.loads(content.group(1))}
         self.assertEqual(set(coverage), {f'{n:02}' for n in range(1, 53)})
-        self.assertEqual({k: v['fichas'] for k, v in coverage.items() if v['fichas']}, {'01': 2, '02': 2, '03': 21, '04': 2, '16': 1, '18': 2, '20': 3, '30': 192, '31': 2, '47': 1, '48': 1})
+        self.assertEqual({k: v['fichas'] for k, v in coverage.items() if v['fichas']}, {'01': 2, '02': 2, '03': 21, '04': 2, '16': 1, '18': 2, '20': 3, '30': 204, '31': 2, '47': 1, '48': 1})
         self.assertEqual(coverage['51']['estado'], 'Sin fichas en este corte')
 
     def test_lote_norte_no_promueve_indice_o_guia_a_unidad_anual(self):
@@ -126,6 +126,33 @@ class Generacion(unittest.TestCase):
             (self.root / 'contexto-municipal.json').write_text(json.dumps(context), encoding='utf-8')
             self.assertEqual(run(self.root).returncode, 1)
 
+    def test_murcia_02_cotejo_documental_sin_cobertura_inferida(self):
+        rows = json.loads(self.data.read_text(encoding='utf-8'))
+        expected = {'FR,AGS,R-17/1': '30016', 'DIP,3604/08': '30016', 'FR,AGS,R-59/5': '30016',
+                    'FR,AGS,R-103/3': '30024', 'DIP,3595/08': '30024', 'HACIENDA,48396/22': '30024',
+                    'FR,AGS,R-16/30': '30005', 'DIP,3492/08,02': '30005', 'DIP,1057/6': '30005',
+                    'HACIENDA,3867': '30027', 'DIP,3642/02,01': '30027', 'DIP,7910/f.1387r-1389v': '30027'}
+        lot = [r for r in rows if r['signatura'] in expected]
+        self.assertEqual(len(lot), 12)
+        selected = {r['signatura']: r for r in lot}
+        self.assertEqual({k: v['ine'] for k, v in selected.items()}, expected)
+        self.assertEqual(len({r['url'] for r in lot}), 12)
+        self.assertEqual(sum(r['acceso'] == 'Acceso digital descrito' for r in lot), 9)
+        self.assertTrue(all(r['acceso'] in {'Acceso digital descrito', 'Solo ficha'} for r in lot))
+        for key, literal in [('FR,AGS,R-17/1', '07–13/06/1586'), ('FR,AGS,R-16/30', '30/04–07/05/1586')]:
+            r = selected[key]
+            self.assertEqual((r['desde'], r['hasta'], r['fecha_documento_literal']), ('1586','1586',literal))
+            self.assertIn('1579–1584', r['contenido_fechas_literal'])
+        r = selected['DIP,1057/6']
+        self.assertEqual((r['nivel'],r['fecha_documento_literal']),('Fracción de serie','26/07/1875–04/08/1884'))
+        self.assertFalse(r['fecha_apta_para_filtro'])
+        self.assertIn('1.013 imágenes', selected['HACIENDA,3867']['nota'])
+        self.assertEqual(selected['HACIENDA,3867']['serie'], 'Catastro de Ensenada')
+        self.assertEqual(selected['DIP,3642/02,01']['serie'], 'Quintas')
+        self.assertEqual(sum(r['signatura'] == 'DIP,3642/02,02' for r in rows), 1)
+        self.assertEqual(selected['DIP,7910/f.1387r-1389v']['serie'], 'Censo electoral')
+        self.assertEqual(sum(r['signatura'] == 'NOT,3048/45' for r in rows), 1)
+
     def test_detalles_de_unidad_reproduccion_y_fondo_no_se_confunden(self):
         rows = json.loads(self.data.read_text(encoding='utf-8'))
         beniel, = [r for r in rows if r['signatura'] == 'DIP,4749/01,02']
@@ -170,12 +197,12 @@ class Generacion(unittest.TestCase):
         rows = json.loads(self.data.read_text(encoding='utf-8'))
         lote = [r for r in rows if r['provincia'] == 'Murcia'
                 and r['serie'] in {'Quintas: expediente general', 'Quintas', 'Amillaramientos'}]
-        self.assertEqual(len(lote), 103)
-        by_access = {a: sum(r['acceso'] == a for r in lote) for a in ['Unidad en inventario', 'Solo ficha', 'Serie descrita']}
-        self.assertEqual(by_access, {'Unidad en inventario': 91, 'Solo ficha': 6, 'Serie descrita': 6})
-        self.assertEqual(sum(r['fecha_apta_para_filtro'] for r in lote), 97)
+        self.assertEqual(len(lote), 107)
+        by_access = {a: sum(r['acceso'] == a for r in lote) for a in ['Unidad en inventario', 'Solo ficha', 'Serie descrita', 'Acceso digital descrito']}
+        self.assertEqual(by_access, {'Unidad en inventario': 91, 'Solo ficha': 7, 'Serie descrita': 6, 'Acceso digital descrito': 3})
+        self.assertEqual(sum(r['fecha_apta_para_filtro'] for r in lote), 101)
         self.assertTrue(all(not r['desde'] and not r['hasta'] for r in lote if r['nivel'] == 'Serie'))
-        self.assertTrue(all('no ficha individual' in r['etiqueta_enlace'] for r in lote if r['acceso'] != 'Solo ficha'))
+        self.assertTrue(all('no ficha individual' in r['etiqueta_enlace'] for r in lote if r['acceso'] in {'Unidad en inventario','Serie descrita'}))
         self.assertEqual({r['ine'] for r in lote} & {'30033', '30901', '30902'}, set())
 
     def test_cotejo_parcial_y_fecha_de_ficha_no_son_cobertura_del_original(self):
