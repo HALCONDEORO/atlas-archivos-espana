@@ -50,7 +50,7 @@ class Generacion(unittest.TestCase):
         content = re.search(r'<script id="coverage-data" type="application/json">(.*?)</script>', html, re.S)
         coverage = {r['codigo']: r for r in json.loads(content.group(1))}
         self.assertEqual(set(coverage), {f'{n:02}' for n in range(1, 53)})
-        self.assertEqual({k: v['fichas'] for k, v in coverage.items() if v['fichas']}, {'01': 2, '02': 2, '03': 21, '04': 2, '16': 1, '18': 2, '20': 3, '30': 204, '31': 2, '47': 1, '48': 1})
+        self.assertEqual({k: v['fichas'] for k, v in coverage.items() if v['fichas']}, {'01': 2, '02': 2, '03': 22, '04': 2, '16': 1, '18': 2, '20': 3, '30': 204, '31': 2, '47': 1, '48': 1})
         self.assertEqual(coverage['51']['estado'], 'Sin fichas en este corte')
 
     def test_lote_norte_no_promueve_indice_o_guia_a_unidad_anual(self):
@@ -79,7 +79,7 @@ class Generacion(unittest.TestCase):
         content = re.search(r'<script id="municipal-data" type="application/json">(.*?)</script>', html, re.S)
         by_code = {r['codigo']: r for r in json.loads(content.group(1))}
         self.assertEqual(len(by_code), 186)
-        self.assertEqual(sum(k.startswith('03') and bool(v['fichas']) for k, v in by_code.items()), 15)
+        self.assertEqual(sum(k.startswith('03') and bool(v['fichas']) for k, v in by_code.items()), 16)
         self.assertEqual(sum(k.startswith('30') and bool(v['fichas']) for k, v in by_code.items()), 44)
         self.assertEqual(by_code['03055']['municipio'], 'Catral')
         self.assertEqual(by_code['03059']['municipio'], 'Crevillent')
@@ -204,6 +204,23 @@ class Generacion(unittest.TestCase):
         self.assertTrue(all(not r['desde'] and not r['hasta'] for r in lote if r['nivel'] == 'Serie'))
         self.assertTrue(all('no ficha individual' in r['etiqueta_enlace'] for r in lote if r['acceso'] in {'Unidad en inventario','Serie descrita'}))
         self.assertEqual({r['ine'] for r in lote} & {'30033', '30901', '30902'}, set())
+
+    def test_campo_mirra_400_1_es_una_unidad_sin_cobertura_anual(self):
+        rows = json.loads(self.data.read_text(encoding='utf-8'))
+        unit, = [r for r in rows if r['ine'] == '03051' and r['signatura'] == '400/1']
+        self.assertEqual(unit['serie'], 'Actas del Ayuntamiento Pleno')
+        self.assertEqual(unit['acceso'], 'PDF público cotejado en parte')
+        self.assertEqual((unit['desde'], unit['hasta']), ('1836', '1838'))
+        self.assertFalse(unit['fecha_apta_para_filtro'])
+        self.assertIn('1839 y 1840', unit['nota'])
+        self.assertEqual(run(self.root).returncode, 0)
+        official = unit['url']
+        for field, invalid in [('ine', '03053'), ('signatura', '400/13'),
+                               ('url', official + '?extra=1'), ('url', official.replace('https:', 'http:'))]:
+            with self.subTest(field=field):
+                changed = [dict(row, **{field: invalid}) if row is unit else row for row in rows]
+                self.data.write_text(json.dumps(changed), encoding='utf-8')
+                self.assertEqual(run(self.root).returncode, 1)
 
     def test_tres_quintas_con_ficha_individual_y_sin_acceso_a_imagen(self):
         rows = json.loads(self.data.read_text(encoding='utf-8'))
