@@ -199,11 +199,27 @@ class Generacion(unittest.TestCase):
                 and r['serie'] in {'Quintas: expediente general', 'Quintas', 'Amillaramientos'}]
         self.assertEqual(len(lote), 107)
         by_access = {a: sum(r['acceso'] == a for r in lote) for a in ['Unidad en inventario', 'Solo ficha', 'Serie descrita', 'Acceso digital descrito']}
-        self.assertEqual(by_access, {'Unidad en inventario': 91, 'Solo ficha': 7, 'Serie descrita': 6, 'Acceso digital descrito': 3})
+        self.assertEqual(by_access, {'Unidad en inventario': 88, 'Solo ficha': 10, 'Serie descrita': 6, 'Acceso digital descrito': 3})
         self.assertEqual(sum(r['fecha_apta_para_filtro'] for r in lote), 101)
         self.assertTrue(all(not r['desde'] and not r['hasta'] for r in lote if r['nivel'] == 'Serie'))
         self.assertTrue(all('no ficha individual' in r['etiqueta_enlace'] for r in lote if r['acceso'] in {'Unidad en inventario','Serie descrita'}))
         self.assertEqual({r['ine'] for r in lote} & {'30033', '30901', '30902'}, set())
+
+    def test_tres_quintas_con_ficha_individual_y_sin_acceso_a_imagen(self):
+        rows = json.loads(self.data.read_text(encoding='utf-8'))
+        entries = {
+            ('30002', 'DIP,3627/02,02'): ('5161141', '1897'),
+            ('30003', 'DIP,3627/03,02'): ('5161145', '1897'),
+            ('30004', 'DIP,3645/04,02'): ('5255858', '1899'),
+        }
+        for (ine, ref), (record, year) in entries.items():
+            with self.subTest(ine=ine, ref=ref):
+                row, = [r for r in rows if (r['ine'], r['signatura']) == (ine, ref)]
+                self.assertEqual((row['desde'], row['hasta']), (year, year))
+                self.assertEqual((row['nivel'], row['acceso']), ('Unidad documental compuesta', 'Solo ficha'))
+                self.assertEqual(row['url'], 'https://archivogeneral.carm.es/archivoGeneral/'
+                                             f'arg.detalle_documento?idDetalle={record}')
+                self.assertIn('no hay imágenes', row['nota'])
 
     def test_cotejo_parcial_y_fecha_de_ficha_no_son_cobertura_del_original(self):
         rows = {r['signatura']: r for r in json.loads(self.data.read_text(encoding='utf-8'))}
