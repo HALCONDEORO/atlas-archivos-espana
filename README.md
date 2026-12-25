@@ -15,6 +15,7 @@ Coverage is partial and growing, with more municipal detail for Murcia and Alica
 ## Data and development
 
 - [`fuentes.json`](fuentes.json) holds references, source links, and verification dates. The atlas does not host original records, document images, or family tree data.
+- [Murcia, segundo corte](MURCIA-CORTE-02.md) records the pilot's twenty gaps and four verification queries separately from catalogue entries and counts.
 - The [territorial attribution](AVISO-INE.md) explains the INE lists behind the coverage counts.
 - The [proposed Toolkit contract](INTEGRACION-TOOLKIT.md) describes how to read a reviewed snapshot locally. It does not change the family tree, and it is not a claim that the integration has shipped.
 
