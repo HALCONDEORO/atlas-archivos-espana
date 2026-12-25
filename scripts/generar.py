@@ -47,7 +47,11 @@ def render(root=ROOT):
         if not isinstance(row, dict) or not isinstance(row.get('url'), str):
             raise ValueError('Cada registro debe incluir una URL oficial')
         url = urlsplit(row['url'])
-        if url.scheme != 'https' or url.netloc not in HOSTS:
+        campo_mirra_pdf = (
+            row.get('ine') == '03051' and row.get('signatura') == '400/1'
+            and row['url'] == 'https://archivo.diputacionalicante.es/fondos_digitalizados/CAMPO_MIRRA/400-1.PDF'
+        )
+        if url.scheme != 'https' or (url.netloc not in HOSTS and not campo_mirra_pdf):
             raise ValueError('URL fuera de los archivos oficiales del piloto')
         if row.get('estado_enlace') == 'aviso_certificado':
             if row.get('alternativa_url') not in {

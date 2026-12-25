@@ -5604,5 +5604,29 @@
     "fecha_apta_para_filtro": true,
     "archivo": "Archivo General de la Región de Murcia",
     "fecha_documento_literal": "1936"
+  },
+  {
+    "municipio": "Campo de Mirra/el Camp de Mirra",
+    "ine": "03051",
+    "punto": "Campo de Mirra (Campo-Cañada en el título histórico)",
+    "serie": "Actas del Ayuntamiento Pleno",
+    "desde": "1836",
+    "hasta": "1838",
+    "nivel": "Unidad",
+    "signatura": "400/1",
+    "acceso": "PDF público cotejado en parte",
+    "url": "https://archivo.diputacionalicante.es/fondos_digitalizados/CAMPO_MIRRA/400-1.PDF",
+    "nota": "El inventario de la Diputación fecha esta unidad en 1836–1838. PDF de 34 páginas, portada y muestra interior cotejadas. La portada también anota 1839 y 1840; no se comprobaron los extremos del contenido ni la continuidad. La signatura 400/13 es otra ficha. No acredita padrones ni cobertura anual.",
+    "fecha_cotejo": "2026-12-25",
+    "precision_fecha": "rango_literal_catalogo_no_continuidad",
+    "provincia": "Alicante",
+    "siguiente_paso": "Verifica la fecha literal del acta concreta en el PDF.",
+    "codigo_territorio": "03",
+    "relacion_territorial": "una unidad del inventario de Campo de Mirra; el título cita Campo-Cañada, sin asignar una segunda ficha",
+    "fecha_apta_para_filtro": false,
+    "archivo": "Archivo de la Diputación de Alicante (copia digital)",
+    "etiqueta_enlace": "Abrir PDF oficial de la unidad",
+    "fechas_literal_catalogo": "1836–1838",
+    "titulo_catalogo": "Actas del Ayuntamiento Pleno de Campo-Cañada"
   }
 ]
