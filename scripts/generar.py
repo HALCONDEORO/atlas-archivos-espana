@@ -102,7 +102,12 @@ def render(root=ROOT):
                                                or item['cobertura_indice_url'] != 'https://genae.org/cobertura/localidad/20'):
             raise ValueError('URL de cobertura de índice no aprobada')
         context_url = urlsplit(item['url'])
-        if context_url.scheme != 'https' or context_url.netloc not in HOSTS:
+        borm_historical_route = (
+            item['clase'] == 'Jurisdicción histórica'
+            and item['ine'] == '30902'
+            and item['url'] == 'https://www.borm.es/eli/es-mc/d/1983/10/13/77/dof/spa/pdf'
+        )
+        if context_url.scheme != 'https' or (context_url.netloc not in HOSTS and not borm_historical_route):
             raise ValueError('URL de orientación no oficial')
     template = (root / 'buscador.html.in').read_text(encoding='utf-8')
     if any(template.count(marker) != 1 for marker in (MARK, TERRITORY_MARK, MUNICIPAL_MARK, CONTEXT_MARK)):
