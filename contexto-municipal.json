@@ -69,5 +69,85 @@
     "nota": "La cobertura de Genae enumera libros de bautismos, matrimonios y defunciones y distingue los indexados de los pendientes o en revisión. No certifica continuidad, custodia del libro ni acceso a imágenes.",
     "clase": "Índice externo",
     "fechas_literal": ""
+  },
+  {
+    "ine": "30030",
+    "municipio": "Murcia",
+    "tipo": "Tabla oficial de padrones",
+    "signatura": "",
+    "url": "https://archivo.murcia.es/Shared/RootFolder/Cuadro/09._PADRONES_Y_CENSOS_Tabla.pdf",
+    "nota": "Consulta por cota PH, año y sección histórica. La tabla no es un enlace por unidad ni un acceso a imágenes. Incluye cotas posteriores a 1945; comprueba en ella las secciones de Santomera y Raal sin duplicar las cotas compartidas.",
+    "clase": "Custodia y consulta",
+    "fechas_literal": ""
+  },
+  {
+    "ine": "30901",
+    "municipio": "Santomera",
+    "tipo": "Tabla oficial de padrones de Murcia: sección Santomera",
+    "signatura": "",
+    "url": "https://archivo.murcia.es/Shared/RootFolder/Cuadro/09._PADRONES_Y_CENSOS_Tabla.pdf",
+    "nota": "Las cotas PH de la sección histórica de Santomera se describen en el cuadro del Archivo Municipal de Murcia. La tabla no es un enlace por unidad ni a imágenes; una cota compartida sigue siendo un solo padrón.",
+    "clase": "Custodia y consulta",
+    "fechas_literal": ""
+  },
+  {
+    "ine": "30030",
+    "municipio": "Murcia",
+    "tipo": "Anuncio de consulta de protocolos notariales",
+    "signatura": "",
+    "url": "https://archivogeneral.carm.es/archivoGeneral/arg.contenido?idsec=714",
+    "nota": "El AGRM anuncia 41 tomos de notarías de Murcia fechados en 1925. Es una guía de consulta, no una signatura por tomo ni prueba de cobertura de El Raal.",
+    "clase": "Custodia y consulta",
+    "fechas_literal": "1925 (fecha de los tomos anunciados)"
+  },
+  {
+    "ine": "30035",
+    "municipio": "San Javier",
+    "tipo": "Anuncio de consulta de protocolos notariales",
+    "signatura": "",
+    "url": "https://archivogeneral.carm.es/archivoGeneral/arg.contenido?idsec=714",
+    "nota": "El AGRM anuncia un tomo de 1924 y dos de 1925 de notarías de San Javier. La noticia no identifica la cota de cada tomo ni su cobertura local.",
+    "clase": "Custodia y consulta",
+    "fechas_literal": "1924 y 1925 (fechas de los tomos anunciados)"
+  },
+  {
+    "ine": "30902",
+    "municipio": "Los Alcázares",
+    "tipo": "Decreto histórico de segregación",
+    "signatura": "Decreto 77/1983",
+    "url": "https://www.borm.es/eli/es-mc/d/1983/10/13/77/dof/spa/pdf",
+    "nota": "Documenta el antecedente de segregación de partes de San Javier y Torre-Pacheco. Ese decreto fue anulado; véase la resolución posterior enlazada arriba, con efectos al 17/10/1983. Antes de esa fecha, buscar en el municipio predecesor según el núcleo. No acredita una serie propia.",
+    "clase": "Jurisdicción histórica",
+    "fechas_literal": "1983 (fecha del decreto)"
+  },
+  {
+    "ine": "30902",
+    "municipio": "Los Alcázares",
+    "tipo": "Juzgado de Paz: fecha de inicio",
+    "signatura": "BOE-A-1987-12446",
+    "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-1987-12446",
+    "nota": "El Juzgado de Paz inicia su actividad el 01/06/1987. No es un inventario de libros del Registro Civil ni acredita años de asientos.",
+    "clase": "Custodia y consulta",
+    "fechas_literal": "01/06/1987 (inicio del Juzgado)"
+  },
+  {
+    "ine": "30902",
+    "municipio": "Los Alcázares",
+    "tipo": "Padrón del municipio predecesor: pista de consulta",
+    "signatura": "FR,CD-318",
+    "url": "https://archivogeneral.carm.es/archivoGeneral/arg.detalle_documento?idDetalle=2617114",
+    "nota": "Padrón de Torre-Pacheco de 1883. El AGRM conserva una reproducción; el original se indica en el Archivo Municipal de Torre-Pacheco. No consta qué núcleo actual de Los Alcázares aparece ni la signatura del original.",
+    "clase": "Jurisdicción histórica",
+    "fechas_literal": "1883 (año del padrón de Torre-Pacheco)"
+  },
+  {
+    "ine": "30902",
+    "municipio": "Los Alcázares",
+    "tipo": "Relación de soldados del municipio predecesor: pista de consulta",
+    "signatura": "DIP,3965/02,01",
+    "url": "https://archivogeneral.carm.es/archivoGeneral/arg.detalle_documento?idDetalle=5184450",
+    "nota": "Relación de soldados de Torre-Pacheco del reemplazo de 1904, sin imágenes en la ficha. No se acredita que incluya el núcleo buscado en Los Alcázares.",
+    "clase": "Jurisdicción histórica",
+    "fechas_literal": "1904 (reemplazo de Torre-Pacheco)"
   }
 ]

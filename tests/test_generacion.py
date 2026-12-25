@@ -50,7 +50,7 @@ class Generacion(unittest.TestCase):
         content = re.search(r'<script id="coverage-data" type="application/json">(.*?)</script>', html, re.S)
         coverage = {r['codigo']: r for r in json.loads(content.group(1))}
         self.assertEqual(set(coverage), {f'{n:02}' for n in range(1, 53)})
-        self.assertEqual({k: v['fichas'] for k, v in coverage.items() if v['fichas']}, {'01': 2, '02': 2, '03': 21, '04': 2, '16': 1, '18': 2, '20': 3, '30': 183, '31': 2, '47': 1, '48': 1})
+        self.assertEqual({k: v['fichas'] for k, v in coverage.items() if v['fichas']}, {'01': 2, '02': 2, '03': 21, '04': 2, '16': 1, '18': 2, '20': 3, '30': 192, '31': 2, '47': 1, '48': 1})
         self.assertEqual(coverage['51']['estado'], 'Sin fichas en este corte')
 
     def test_lote_norte_no_promueve_indice_o_guia_a_unidad_anual(self):
@@ -101,6 +101,31 @@ class Generacion(unittest.TestCase):
         ctx = json.loads((self.data.parent / 'contexto-municipal.json').read_text(encoding='utf-8'))
         self.assertEqual(sum(r['ine'] == '30902' and r['signatura'] == 'BOE-A-1989-23069' for r in ctx), 1)
 
+    def test_piloto_murcia_limita_catalogo_tabla_y_jurisdiccion(self):
+        rows = json.loads(self.data.read_text(encoding='utf-8'))
+        for cota in ('HACIENDA,3909', 'NOT,1815/f.161r', 'DIP,3492/07', 'BENEFICENCIA,15920'):
+            self.assertEqual(sum(r['signatura'] == cota for r in rows), 1)
+        notarial, = [r for r in rows if r['signatura'] == 'NOT,3048/45']
+        self.assertEqual((notarial['desde'], notarial['hasta'], notarial['nivel'], notarial['acceso']),
+                         ('1751', '1751', 'Unidad', 'Solo ficha'))
+        self.assertIn('12/08/1751', notarial['nota'])
+        copia, = [r for r in rows if r['signatura'] == 'FR,CD-318']
+        self.assertEqual((copia['ine'], copia['acceso'], copia['custodia_tipo']),
+                         ('30037', 'Solo ficha', 'Reproducción'))
+        self.assertFalse(any(r['ine'] == '30902' for r in rows))
+        ph_pdf = 'https://archivo.murcia.es/Shared/RootFolder/Cuadro/09._PADRONES_Y_CENSOS_Tabla.pdf'
+        table_entries = [r for r in rows if r['url'] == ph_pdf]
+        self.assertEqual(len(table_entries), 15)
+        self.assertTrue(all(r['acceso'] == 'Unidad en inventario' for r in table_entries))
+        context = json.loads((self.root / 'contexto-municipal.json').read_text(encoding='utf-8'))
+        self.assertEqual({r['ine'] for r in context if r['url'] == ph_pdf}, {'30030', '30901'})
+        self.assertTrue(all(r['clase'] == 'Custodia y consulta' for r in context if r['url'] == ph_pdf))
+        with self.subTest('No autorizar otras URLs de BORM'):
+            antecedente, = [r for r in context if r['signatura'] == 'Decreto 77/1983']
+            antecedente['url'] = 'https://www.borm.es/otra-ruta'
+            (self.root / 'contexto-municipal.json').write_text(json.dumps(context), encoding='utf-8')
+            self.assertEqual(run(self.root).returncode, 1)
+
     def test_detalles_de_unidad_reproduccion_y_fondo_no_se_confunden(self):
         rows = json.loads(self.data.read_text(encoding='utf-8'))
         beniel, = [r for r in rows if r['signatura'] == 'DIP,4749/01,02']
@@ -145,10 +170,10 @@ class Generacion(unittest.TestCase):
         rows = json.loads(self.data.read_text(encoding='utf-8'))
         lote = [r for r in rows if r['provincia'] == 'Murcia'
                 and r['serie'] in {'Quintas: expediente general', 'Quintas', 'Amillaramientos'}]
-        self.assertEqual(len(lote), 99)
+        self.assertEqual(len(lote), 103)
         by_access = {a: sum(r['acceso'] == a for r in lote) for a in ['Unidad en inventario', 'Solo ficha', 'Serie descrita']}
-        self.assertEqual(by_access, {'Unidad en inventario': 91, 'Solo ficha': 2, 'Serie descrita': 6})
-        self.assertEqual(sum(r['fecha_apta_para_filtro'] for r in lote), 93)
+        self.assertEqual(by_access, {'Unidad en inventario': 91, 'Solo ficha': 6, 'Serie descrita': 6})
+        self.assertEqual(sum(r['fecha_apta_para_filtro'] for r in lote), 97)
         self.assertTrue(all(not r['desde'] and not r['hasta'] for r in lote if r['nivel'] == 'Serie'))
         self.assertTrue(all('no ficha individual' in r['etiqueta_enlace'] for r in lote if r['acceso'] != 'Solo ficha'))
         self.assertEqual({r['ine'] for r in lote} & {'30033', '30901', '30902'}, set())
@@ -168,8 +193,11 @@ class Generacion(unittest.TestCase):
     def test_contexto_legal_y_de_custodia_no_entra_en_recuentos(self):
         rows = {r['signatura']: r for r in json.loads(self.data.read_text(encoding='utf-8'))}
         context = json.loads((self.data.parent / 'contexto-municipal.json').read_text(encoding='utf-8'))
-        self.assertEqual(len(context), 7)
-        self.assertTrue(all(r['signatura'] not in rows or not r['signatura'] for r in context))
+        self.assertEqual(len(context), 15)
+        pointed_units = [r for r in context if r['signatura'] and r['signatura'] in rows]
+        self.assertEqual({r['signatura'] for r in pointed_units}, {'FR,CD-318', 'DIP,3965/02,01'})
+        self.assertTrue(all(r['ine'] == '30902' and rows[r['signatura']]['ine'] == '30037' and
+                            r['url'] == rows[r['signatura']]['url'] for r in pointed_units))
         self.assertFalse(any(r['ine'] == '30902' for r in rows.values()))
         self.assertEqual(rows['ES.30033.AM/1']['nivel'], 'Fondo')
         santomera = rows['AMMU LEG-1060-N-2-1']
