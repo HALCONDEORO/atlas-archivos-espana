@@ -50,7 +50,7 @@ class Generacion(unittest.TestCase):
         content = re.search(r'<script id="coverage-data" type="application/json">(.*?)</script>', html, re.S)
         coverage = {r['codigo']: r for r in json.loads(content.group(1))}
         self.assertEqual(set(coverage), {f'{n:02}' for n in range(1, 53)})
-        self.assertEqual({k: v['fichas'] for k, v in coverage.items() if v['fichas']}, {'01': 2, '02': 2, '03': 22, '04': 2, '16': 1, '18': 2, '20': 3, '30': 204, '31': 2, '47': 1, '48': 1})
+        self.assertEqual({k: v['fichas'] for k, v in coverage.items() if v['fichas']}, {'01': 2, '02': 2, '03': 22, '04': 2, '16': 1, '18': 2, '20': 3, '30': 212, '31': 2, '47': 1, '48': 1})
         self.assertEqual(coverage['51']['estado'], 'Sin fichas en este corte')
 
     def test_lote_norte_no_promueve_indice_o_guia_a_unidad_anual(self):
@@ -237,6 +237,39 @@ class Generacion(unittest.TestCase):
                 self.assertEqual(row['url'], 'https://archivogeneral.carm.es/archivoGeneral/'
                                              f'arg.detalle_documento?idDetalle={record}')
                 self.assertIn('no hay imágenes', row['nota'])
+
+    def test_ocho_fichas_murcia_separan_catalogo_de_cobertura_y_de_imagenes(self):
+        rows = json.loads(self.data.read_text(encoding='utf-8'))
+        expected = {
+            'AMCT AP00039': ('30016', '3477', 'Actas capitulares'),
+            'AMCI LEG-160-D-01': ('30019', '6003', 'Libro de elección de oficios'),
+            'AMMUL LEG 1, N 1': ('30029', '2955', 'Actas capitulares'),
+            'AMMUL LEG 6, N 1': ('30029', '5356', 'Actas capitulares'),
+            'AMCE CAC SECCIÓN 1º LEGAJO 3 Nº 1_1': ('30017', '3130', 'Actas capitulares'),
+            'AMCE LAC SECCIÓN 1ª LEGAJO 134 Nº 2': ('30017', '3149', 'Actas capitulares'),
+            'AMCE INVENTARIO 167': ('30017', '3836', 'Expediente de roturación de tierras baldías'),
+            'DIP,5221/39,01': ('30039', '5251084', 'Quintas: relación de soldados ingresados en Caja'),
+        }
+        for ref, (ine, rid, serie) in expected.items():
+            with self.subTest(ref=ref):
+                row, = [r for r in rows if r.get('signatura') == ref]
+                self.assertEqual((row['ine'], row['serie'], row['acceso']), (ine, serie, 'Solo ficha'))
+                if rid == '5251084':
+                    self.assertTrue(row['url'].endswith(f'idDetalle={rid}'))
+                    self.assertEqual((row['nivel'], row['desde'], row['hasta']),
+                                     ('Unidad documental simple', '1887', '1887'))
+                    self.assertIn('no un expediente general', row['nota'])
+                else:
+                    self.assertIn(f'&id={rid}&', row['url'])
+                    self.assertEqual(row['nivel'], 'Unidad documental compuesta')
+                    self.assertIn('no se abrieron imágenes', row['nota'].lower())
+                    self.assertIn('visor y PDF', row['nota'])
+                self.assertEqual(row['fecha_apta_para_filtro'], rid in {'3149', '5251084'})
+        discrepante, = [r for r in rows if r.get('signatura') == 'AMCE INVENTARIO 167']
+        self.assertEqual((discrepante['fecha_documento_literal'], discrepante['desde'], discrepante['hasta']),
+                         ('1605-01-21', '1605', '1605'))
+        self.assertIn('01/04/1605', discrepante['nota'])
+        self.assertNotIn('idDetalle=2283004', {r['url'].split('?', 1)[-1] for r in rows})
 
     def test_cotejo_parcial_y_fecha_de_ficha_no_son_cobertura_del_original(self):
         rows = {r['signatura']: r for r in json.loads(self.data.read_text(encoding='utf-8'))}
