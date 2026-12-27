@@ -36,6 +36,7 @@ HOSTS = {
     'agn.navarra.es',
     'iglesianavarra.org',
     'aheb.albadoc.com',
+    'www.familysearch.org',
 }
 
 
