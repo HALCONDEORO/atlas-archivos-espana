@@ -464,3 +464,38 @@ class Generacion(unittest.TestCase):
                 rows[0]['url'] = url
                 self.data.write_text(json.dumps(rows), encoding='utf-8')
                 self.assertEqual(run(self.root).returncode, 1)
+
+
+class Buscador(unittest.TestCase):
+    """El buscador encuentra la fuente por su nombre y por su nota, no solo por topónimo etiquetado."""
+
+    @staticmethod
+    def normaliza(texto):
+        import unicodedata
+        sin = ''.join(c for c in unicodedata.normalize('NFD', texto) if unicodedata.category(c) != 'Mn')
+        return ' '.join(sin.lower().split())
+
+    def test_el_campo_de_texto_busca_en_el_nombre_de_la_fuente_y_en_la_nota(self):
+        html = (ROOT / 'index.html').read_text(encoding='utf-8')
+        self.assertIn('const searchable=r=>[r.punto,r.serie,r.archivo,r.nota,...(r.toponimos_historicos||[])]', html)
+        self.assertIn('searchable(r).includes(historical)', html)
+
+    def test_una_parroquia_se_encuentra_por_su_nombre_sin_toponimo_etiquetado(self):
+        rows = json.loads((ROOT / 'fuentes.json').read_text(encoding='utf-8'))
+        consulta = self.normaliza('Santa María de la Gracia')
+        halladas = []
+        for r in rows:
+            texto = ' '.join([r.get('punto', ''), r.get('serie', ''), r.get('archivo', ''), r.get('nota', '')]
+                             + list(r.get('toponimos_historicos') or []))
+            if consulta in self.normaliza(texto):
+                halladas.append(r)
+        self.assertTrue(halladas, 'el nombre de la parroquia no aparece en ninguna ficha')
+        self.assertTrue(any(r['punto'] == 'Santa María de la Gracia' for r in halladas))
+
+    def test_un_nombre_que_no_esta_en_ninguna_ficha_no_devuelve_nada(self):
+        rows = json.loads((ROOT / 'fuentes.json').read_text(encoding='utf-8'))
+        consulta = self.normaliza('Parroquia Inventada del Nada')
+        halladas = [r for r in rows if consulta in self.normaliza(
+            ' '.join([r.get('punto', ''), r.get('serie', ''), r.get('archivo', ''), r.get('nota', '')]
+                     + list(r.get('toponimos_historicos') or [])))]
+        self.assertEqual(halladas, [])
