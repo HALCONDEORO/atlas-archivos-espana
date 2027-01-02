@@ -3,6 +3,7 @@
 import argparse
 import json
 from pathlib import Path
+import re
 import sys
 from urllib.parse import urlsplit
 
@@ -125,12 +126,54 @@ def render(root=ROOT):
     return template.replace(MARK, embedded).replace(TERRITORY_MARK, coverage_json).replace(MUNICIPAL_MARK, municipal_json).replace(CONTEXT_MARK, context_json).encode('utf-8')
 
 
+# Un rollo cubre un libro o unos pocos: un rango de decadas con un solo DGS promete continuidad que puede no
+# tener. El indice localiza la unidad, no prueba lo que hay dentro, asi que la ficha tiene que decir como lo sabe.
+DGS_RE = re.compile(r'DGS\s*(\d{7})', re.IGNORECASE)
+LONG_RANGE_YEARS = 20
+CONTINUITY_FIELD = 'rango_continuo_comprobado'
+
+
+def _years(row):
+    """(desde, hasta) as integers, or None when either side is not a plain year."""
+    try:
+        return int(str(row.get('desde'))), int(str(row.get('hasta')))
+    except (TypeError, ValueError):
+        return None
+
+
+def range_warnings(rows):
+    """Avisos, nunca rechazos: una ficha con DGS y un rango largo que no dice si la cobertura es continua.
+
+    La regla avisa y no rechaza: el catalogo sigue generandose. El mensaje dice que falta y por que, para que
+    quien escriba la ficha sepa que campo poner y de donde sale la duda."""
+    out = []
+    for number, row in enumerate(rows, 1):
+        match = DGS_RE.search(str(row.get('signatura') or ''))
+        span = _years(row)
+        if not match or span is None:
+            continue
+        desde, hasta = span
+        if hasta - desde <= LONG_RANGE_YEARS:
+            continue
+        if isinstance(row.get(CONTINUITY_FIELD), bool):
+            continue
+        out.append(
+            f'fila {number} ({row.get("punto")} · {row.get("serie")}, DGS {match.group(1)}): '
+            f'el indice da un rango de {hasta - desde} anios en un solo DGS y la ficha no dice si la cobertura '
+            f'es continua. Anade `{CONTINUITY_FIELD}` (true si los items no dejan hueco, false si lo dejan) y, '
+            f'cuando sea false, la marca de no continuidad en `precision_fecha`. Un rango largo con un DGS '
+            f'promete continuidad que el indice no prueba.')
+    return out
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--check', action='store_true', help='No escribe; falla si index.html no coincide')
     args = parser.parse_args()
     dest = ROOT / 'index.html'
     try:
+        for warning in range_warnings(json.loads((ROOT / 'fuentes.json').read_text(encoding='utf-8'))):
+            print(f'aviso: {warning}', file=sys.stderr)
         expected = render()
         if args.check:
             if not dest.is_file() or dest.read_bytes() != expected:

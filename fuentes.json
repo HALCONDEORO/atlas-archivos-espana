@@ -5918,7 +5918,8 @@
     "nota": "Rollo de bautismos de la parroquia, 2.125 imágenes. Comprobado en el propio rollo: la imagen 2.110 es un bautismo del 09/02/1903, así que el rollo llega a 1903 y no a 1915-1925. La signatura DGS identifica el rollo; el enlace apunta a una imagen concreta leída en el cotejo, no al rollo entero. El acceso a las imágenes exige cuenta gratuita de FamilySearch.",
     "precision_fecha": "rango_comprobado_en_el_rollo",
     "siguiente_paso": "Abrir el rollo en FamilySearch por su signatura DGS y leer imagen a imagen.",
-    "fecha_apta_para_filtro": true
+    "fecha_apta_para_filtro": true,
+    "rango_continuo_comprobado": true
   },
   {
     "municipio": "Murcia",
@@ -5940,7 +5941,8 @@
     "precision_fecha": "rango_publicado_del_indice",
     "fecha_apta_para_filtro": true,
     "etiqueta_enlace": "Abrir el índice del grupo de imágenes (pide sesión para ver las imágenes)",
-    "siguiente_paso": "Abrir el grupo por su DGS y elegir el ítem por su fecha; se cita por fecha y folio, no por número de imagen."
+    "siguiente_paso": "Abrir el grupo por su DGS y elegir el ítem por su fecha; se cita por fecha y folio, no por número de imagen.",
+    "rango_continuo_comprobado": true
   },
   {
     "municipio": "Murcia",
@@ -5962,7 +5964,8 @@
     "precision_fecha": "rango_de_formacion_no_continuo",
     "fecha_apta_para_filtro": false,
     "etiqueta_enlace": "Abrir el índice del grupo de imágenes (pide sesión para ver las imágenes)",
-    "siguiente_paso": "Abrir el grupo por su DGS y elegir el ítem por su fecha; se cita por fecha y folio, no por número de imagen."
+    "siguiente_paso": "Abrir el grupo por su DGS y elegir el ítem por su fecha; se cita por fecha y folio, no por número de imagen.",
+    "rango_continuo_comprobado": false
   },
   {
     "municipio": "Murcia",
@@ -5984,7 +5987,8 @@
     "precision_fecha": "rango_publicado_del_indice",
     "fecha_apta_para_filtro": true,
     "etiqueta_enlace": "Abrir el índice del grupo de imágenes (pide sesión para ver las imágenes)",
-    "siguiente_paso": "Abrir el grupo por su DGS y elegir el ítem por su fecha; se cita por fecha y folio, no por número de imagen."
+    "siguiente_paso": "Abrir el grupo por su DGS y elegir el ítem por su fecha; se cita por fecha y folio, no por número de imagen.",
+    "rango_continuo_comprobado": true
   },
   {
     "municipio": "Murcia",
@@ -6006,6 +6010,7 @@
     "precision_fecha": "rango_de_formacion_no_continuo",
     "fecha_apta_para_filtro": false,
     "etiqueta_enlace": "Abrir el índice del grupo de imágenes (pide sesión para ver las imágenes)",
-    "siguiente_paso": "Abrir el grupo por su DGS y elegir el ítem por su fecha; se cita por fecha y folio, no por número de imagen."
+    "siguiente_paso": "Abrir el grupo por su DGS y elegir el ítem por su fecha; se cita por fecha y folio, no por número de imagen.",
+    "rango_continuo_comprobado": false
   }
 ]
