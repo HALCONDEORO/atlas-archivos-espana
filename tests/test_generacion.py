@@ -45,6 +45,42 @@ class Generacion(unittest.TestCase):
         self.assertNotIn(rows[0]['nota'], generated)
         self.assertEqual(json.loads(re.search(PATTERN, generated, re.S).group(1)), rows)
 
+    def _with_row(self, row):
+        rows = json.loads(self.data.read_text(encoding='utf-8'))
+        rows.append(row)
+        self.data.write_text(json.dumps(rows, ensure_ascii=False), encoding='utf-8')
+        return rows
+
+    def test_avisa_de_un_rango_largo_con_un_solo_dgs_sin_decir_la_cobertura(self):
+        self._with_row({'municipio': 'Murcia', 'ine': '30030', 'provincia': 'Murcia', 'codigo_territorio': '30',
+                        'relacion_territorial': 'municipio de la ficha', 'punto': 'Inventada', 'serie': 'Bautismos',
+                        'desde': '1900', 'hasta': '1950', 'signatura': 'DGS 9999999', 'acceso': 'Solo ficha',
+                        'url': 'https://www.familysearch.org/records/images/search-results?imageGroupNumbers=9999999', 'archivo': 'FamilySearch (microfilm); el original lo custodia la parroquia', 'nota': 'ficha inventada de prueba'})
+        run(self.root)  # regenera: el aviso no impide escribir
+        result = run(self.root, '--check')
+        self.assertEqual(result.returncode, 0)
+        self.assertIn('aviso:', result.stderr.decode())
+        self.assertIn('DGS 9999999', result.stderr.decode())
+        self.assertIn('rango de 50 anios', result.stderr.decode())
+        self.assertIn('rango_continuo_comprobado', result.stderr.decode())
+
+    def test_no_avisa_cuando_la_ficha_dice_si_la_cobertura_es_continua(self):
+        self._with_row({'municipio': 'Murcia', 'ine': '30030', 'provincia': 'Murcia', 'codigo_territorio': '30',
+                        'relacion_territorial': 'municipio de la ficha', 'punto': 'Inventada', 'serie': 'Bautismos',
+                        'desde': '1900', 'hasta': '1950', 'signatura': 'DGS 9999999', 'acceso': 'Solo ficha',
+                        'url': 'https://www.familysearch.org/records/images/search-results?imageGroupNumbers=9999999', 'archivo': 'FamilySearch (microfilm); el original lo custodia la parroquia', 'nota': 'ficha inventada de prueba',
+                        'rango_continuo_comprobado': False})
+        result = run(self.root, '--check')
+        self.assertNotIn('aviso:', result.stderr.decode())
+
+    def test_un_rango_corto_con_dgs_no_avisa(self):
+        self._with_row({'municipio': 'Murcia', 'ine': '30030', 'provincia': 'Murcia', 'codigo_territorio': '30',
+                        'relacion_territorial': 'municipio de la ficha', 'punto': 'Inventada', 'serie': 'Bautismos',
+                        'desde': '1900', 'hasta': '1910', 'signatura': 'DGS 9999999', 'acceso': 'Solo ficha',
+                        'url': 'https://www.familysearch.org/records/images/search-results?imageGroupNumbers=9999999', 'archivo': 'FamilySearch (microfilm); el original lo custodia la parroquia', 'nota': 'ficha inventada de prueba'})
+        result = run(self.root, '--check')
+        self.assertNotIn('aviso:', result.stderr.decode())
+
     def test_cobertura_procede_de_fichas_y_conserva_todo_el_marco_ine(self):
         html = self.html.read_text(encoding='utf-8')
         content = re.search(r'<script id="coverage-data" type="application/json">(.*?)</script>', html, re.S)
